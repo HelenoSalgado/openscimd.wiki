@@ -1,59 +1,86 @@
 # 🤝 Guia do Colaborador
 
-O acervo do **OpenSciMD** cresce através do trabalho colaborativo de leitores, tradutores, revisores e desenvolvedores. Este guia orienta como introduzir novo conteúdo ou corrigir obras existentes.
+O acervo do **OpenSciMD** é construído comunitariamente por leitores, tradutores, acadêmicos e revisores voluntários. Este guia orienta você passo a passo sobre como participar.
 
 ---
 
-## 📂 Estrutura de Pastas do Acervo
+## 📂 Visão Rápida dos Diretórios
 
-* `content/articles/`: Artigos acadêmicos normalizados em subpastas por periódico/volume ou avulsos (ex: `fides-reformata/vol-1/...`).
-* `content/books/`: Livros completos divididos por autor (ex: `agostinho/`, `platao/`, `petrus-ramus/`).
-* `data/raw/`: Fila de PDFs originais baixados para ingestão local.
-* `data/draft/`: Rascunhos de Markdown gerados pelo conversor SalopDoc aguardando saneamento.
-* `data/review/`: Fila de revisão colaborativa e verificação de fidelidade.
-* `assets/covers/`: Capas oficiais dos artigos e livros (subdivididas em `mobile/`, `tablet/`, `desktop/`).
-* `assets/sources/`: PDFs e documentos-fonte originais preservados para consulta.
+```text
+openscimd/
+├── content/
+│   ├── articles/      # Artigos científicos publicados e validados
+│   └── books/         # Livros e tratados clássicos finalizados
+├── data/
+│   ├── raw/           # PDFs originais brutos aguardando processamento
+│   ├── draft/         # Rascunhos Markdown gerados via SalopDoc
+│   └── review/        # Obras em estágio de revisão colaborativa
+└── assets/
+    ├── covers/        # Capas oficiais (mobile/, tablet/, desktop/)
+    └── sources/       # Documentos-fonte originais preservados
+```
 
 ---
 
-## 📥 Como Adicionar Novo Conteúdo
+## 📥 Como Inserir Novo Conteúdo
 
-### Método 1: Conversão Automática de PDF (Motor SalopDoc)
+Existem duas rotas principais para incluir obras no acervo:
 
-Se você possui um artigo ou tratado em PDF:
+### 🔹 Rota A: Conversão Automática via PDF (SalopDoc)
 
-1. Coloque o PDF em `data/raw/` (ex: `data/raw/meu-artigo.pdf`).
-2. Execute a extração tipográfica:
+Recomendado para artigos acadêmicos ou livros digitalizados em PDF:
+
+1. **Adicione o PDF:** Salve o arquivo em `data/raw/` (ex: `data/raw/meu-artigo.pdf`).
+2. **Execute o Conversor:**
    ```bash
    uv run openscimd import-pdf data/raw/meu-artigo.pdf -o data/draft/meu-artigo.md
    ```
-   *(Ou utilize `uv run openscimd batch-import` para processar todos os PDFs da pasta `data/raw/` de uma só vez).*
-3. O SalopDoc extrairá o texto com reflow inteligente, notas de rodapé normalizadas e cabeçalho YAML preliminar.
-4. Mova o arquivo para `data/review/` ou para `content/` após a conferência e correção ortográfica.
+   > [!TIP]
+   > Para processar múltiplos PDFs de uma só vez, basta rodar `uv run openscimd batch-import`.
+
+3. **Verificação Preliminar:** O SalopDoc gerará o arquivo com Frontmatter básico, remoção automática de quebras de linha/hifenização de fim de linha e notas de rodapé normalizadas.
+4. **Mova para Revisão:** Transfira o arquivo para `data/review/` e inicie o saneamento editorial e ortográfico.
 
 ---
 
-### Método 2: Inclusão Manual em Markdown
+### 🔹 Rota B: Redação Direta em Markdown
 
-Se você já possui o texto digitado ou traduzido:
+Ideal para traduções digitadas ou transcrições diretas de edições antigas:
 
-1. Crie o arquivo em `content/articles/<periodico>/<volume>/<slug-do-titulo>.md` ou `content/books/<autor>/<slug-do-titulo>.md`.
-2. O nome do arquivo deve ser sempre em minúsculas com hífen (slug).
-3. Insira o cabeçalho YAML obrigatório no topo do arquivo (consulte [[Diretrizes de Metadados|Diretrizes-de-Metadados]]).
-4. Valide a conformidade estrutural executando:
+1. **Localização e Nomenclatura:** Crie o arquivo utilizando sempre letras minúsculas e hífens:
+   - Artigos: `content/articles/<periodico>/<volume>/<slug-do-artigo>.md`
+   - Livros: `content/books/<autor>/<slug-da-obra>.md`
+2. **Cabeçalho Obrigatório:** Preencha o Frontmatter YAML no topo do documento seguindo as [Diretrizes de Metadados](Diretrizes-de-Metadados).
+3. **Validação:** Execute a validação formal da estrutura:
    ```bash
    uv run openscimd validate
    ```
 
 ---
 
-## ✏️ Como Corrigir Erros em Obras Já Existentes
+## ✏️ Como Sugerir Correções em Obras do Acervo
 
-Se você encontrou um erro ortográfico, quebra de OCR ou divergência com o original:
+Se você notou erros tipográficos, falhas de OCR ou divergências com o texto original:
 
-* **Sem Git (Via Navegador):** Abra uma [Issue de Revisão Textual](https://github.com/HelenoSalgado/openscimd/issues/new?template=revisao_textual.yml) citando o **título da obra** e o **parágrafo completo com o erro**.
-* **Com Git (Via Pull Request):**
-  1. Crie um branch: `git checkout -b fix/correcao-cap-3-o-peregrino`.
-  2. Faça a alteração pontual no arquivo `.md`.
-  3. Mantenha commits atômicos por obra (não misture correções de livros diferentes em um único commit).
-  4. Abra o Pull Request apontando para `main`.
+### Opção 1: Via Formulário no Navegador (Sem Git)
+1. Acesse o formulário oficial: [Issue de Revisão Textual](https://github.com/HelenoSalgado/openscimd/issues/new?template=revisao_textual.yml).
+2. Informe o **título da obra** e cole o **parágrafo completo com o erro**.
+
+> [!NOTE]
+> Citar o parágrafo completo é indispensável para que as ferramentas automatizadas de busca (`grep`) localizem instantaneamente a linha exata no repositório.
+
+### Opção 2: Via Pull Request (Desenvolvedores e Editores)
+1. Crie um branch limpo:
+   ```bash
+   git checkout -b fix/correcao-capitulo-o-peregrino
+   ```
+2. Realize o ajuste editorial no arquivo `.md`.
+3. Valide localmente:
+   ```bash
+   uv run openscimd validate
+   ```
+4. Envie o commit e abra o Pull Request:
+
+> [!IMPORTANT]
+> **Commits Atômicos por Obra:**  
+> Ao editar um livro ou artigo, faça o commit exclusivo para aquela obra. Evite misturar edições de obras diferentes em um mesmo commit, pois isso preserva o histórico de auditoria e garante que os leitores do aplicativo LeiaME saibam exatamente o que foi atualizado.

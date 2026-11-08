@@ -1,61 +1,118 @@
 # 🛠️ CLI openscimd — Referência de Comandos
 
-O ferramental do projeto é centralizado no comando unificado `openscimd`, gerenciado via `uv`. Não é necessário instalar dependências no sistema operacional: o ambiente virtual é provisionado isoladamente.
+O **OpenSciMD** conta com uma CLI completa em Python construída sobre o `typer` e gerenciada através do `uv`. Toda a execução ocorre de forma isolada, sem necessidade de instalar pacotes globalmente no sistema operacional.
 
 ---
 
-## ⚡ Preparação do Ambiente
+## ⚡ Inicialização Rápida
 
 ```bash
-# Sincronizar o ambiente e instalar dependências
+# Sincroniza o ambiente virtual e baixa todas as dependências
 uv sync
 
-# Listar todos os comandos disponíveis
+# Exibe a lista completa de comandos disponíveis
 uv run openscimd --help
 ```
 
 ---
 
-## 📋 Principais Comandos
+## 🧭 Comandos por Categoria
 
-### 1. Validação e Qualidade
-* **`uv run openscimd validate`**
-  Varre todos os artigos e livros para garantir que o frontmatter YAML está íntegro, que as categorias seguem a lista pré-aprovada e que não há campos obrigatórios ausentes.
-* **`uv run openscimd review <caminho>`**
-  Revisor ortográfico e de arcaísmos de alta performance com dicionário curado acadêmico e Hunspell `pt_BR`.
+### 1. 🔍 Validação e Integridade
 
-### 2. Ingestão e Processamento Tipográfico (SalopDoc)
-* **`uv run openscimd import-pdf <arquivo.pdf> -o <saida.md>`**
-  Converte um documento PDF em Markdown limpo com reflow semântico, eliminação de hifenização de quebra de linha e detecção de notas de rodapé.
-* **`uv run openscimd batch-import`**
-  Processa automaticamente todos os arquivos PDF presentes na pasta `data/raw/`.
-* **`uv run openscimd clean-md <arquivo.md>`**
-  Normaliza pontuações, aspas tipográficas (`“` e `”`), travessões (`—`) e alinha cabeçalhos.
-* **`uv run openscimd verses <arquivo.md>`**
-  Converte numeração de início de linha em versículos sobrescritos para textos canônicos.
-* **`uv run openscimd normalize-refs <arquivo.md>`**
-  Padroniza referências bíblicas via expressão regular (ex: unificando `3:16` para notação padrão).
+```bash
+# Valida o esquema YAML, chaves obrigatórias e taxonomia de categorias
+uv run openscimd validate
 
-### 3. Automação de Capas e Imagens
-* **`uv run openscimd build-covers`**
-  Redimensiona e gera as três versões responsivas de capas (`mobile`, `tablet` e `desktop`) em formato otimizado WebP.
-* **`uv run openscimd inject-text`**
-  Aplica injeção tipográfica vetorial avançada (título, autor, logotipo) sobre capas brutas.
-* **`uv run openscimd ai-cover`**
-  Gera uma arte de capa conceitual utilizando modelos generativos integrada à tipografia vetorial.
+# Executa a suíte de testes automatizados do projeto
+uv run pytest
+```
 
-### 4. Exportação Editorial
-* **`uv run openscimd epub <arquivo.md>`**
-  Compila o Markdown em um arquivo **EPUB 3** estritamente compatível com leitores modernos e e-readers.
-* **`uv run openscimd validate-kindle <arquivo.epub>`**
-  Valida a conformidade técnica para envio à Amazon (Send to Kindle / KDP).
-* **`uv run openscimd export-pdf <arquivo.md>`**
-  Compila um PDF com diagramação editorial refinada e paleta do ecossistema LeiaME.
-* **`uv run openscimd print <arquivo.md>`**
-  Gera os PDFs prontos para impressão sob demanda na Amazon KDP (Miolo padrão 14x21cm + Capa aberta com cálculo automático de lombada).
+> [!NOTE]
+> O validador confere se as disciplinas utilizadas em `categories` pertencem à lista canônica pré-aprovada e se nenhum artigo contém campos obrigatórios vazios.
 
-### 5. Motor RAG & Busca Local
-* **`uv run openscimd build-rag`**
-  Compila o banco de dados SQLite local com extensão FTS5 a partir de todos os livros e artigos.
-* **`uv run openscimd search-rag "<termo>"`**
-  Executa busca textual semântica com classificação BM25, retornando snippets exatos e os arquivos-fonte.
+---
+
+### 2. 📄 Ingestão e Processamento de Documentos (SalopDoc)
+
+```bash
+# Converte um PDF individual para Markdown limpo com reflow inteligente
+uv run openscimd import-pdf data/raw/artigo.pdf -o data/draft/artigo.md
+
+# Processa em lote todos os PDFs presentes na pasta data/raw/
+uv run openscimd batch-import
+
+# Converte HTML legado para Markdown estruturado
+uv run openscimd html-to-md documento.html -o documento.md
+```
+
+---
+
+### 3. ✍️ Saneamento Editorial e Tipografia
+
+```bash
+# Revisor ortográfico de alta performance com dicionário curado e Hunspell
+uv run openscimd review content/books/autor/livro.md
+
+# Normaliza aspas (“ ”), travessões (—) e pontuações
+uv run openscimd clean-md content/books/autor/livro.md
+
+# Converte numerais em versículos bíblicos sobrescritos (ex: 16 -> ¹⁶)
+uv run openscimd verses content/books/autor/livro.md
+
+# Padroniza referências e citações das Escrituras
+uv run openscimd normalize-refs content/books/autor/livro.md
+
+# Monta um livro canônico unificado a partir de seções/capítulos modulares
+uv run openscimd assemble-book content/books/autor/obra-modular/
+```
+
+---
+
+### 4. 🎨 Geração de Capas e Assets
+
+```bash
+# Gera capas responsivas otimizadas em WebP (mobile, tablet, desktop)
+uv run openscimd build-covers
+
+# Injeta tipografia vetorial profissional sobre capas brutas
+uv run openscimd inject-text
+
+# Gera arte conceitual de capa via IA integrada com tipografia
+uv run openscimd ai-cover
+```
+
+---
+
+### 5. 📦 Formatos de Exportação e Distribuição
+
+<details>
+<summary><b>📖 Clique aqui para ver os comandos de exportação (EPUB, PDF, KDP Print)</b></summary>
+
+```bash
+# Converte um Markdown para EPUB 3 editorial
+uv run openscimd epub content/books/autor/livro.md
+
+# Valida conformidade técnica do EPUB para Amazon (Send to Kindle / KDP)
+uv run openscimd validate-kindle dist/livro.epub
+
+# Exporta PDF com diagramação e paleta oficial do leitor LeiaME
+uv run openscimd export-pdf content/articles/artigo.md
+
+# Compila livro pronto para impressão sob demanda (Amazon KDP)
+# Miolo padrão 14x21cm + Capa aberta com cálculo automático de lombada
+uv run openscimd print content/books/autor/livro.md
+```
+</details>
+
+---
+
+### 6. 🔎 Motor de Busca Local (RAG & SQLite FTS5)
+
+```bash
+# Compila o banco de dados vetorial/textual SQLite com FTS5 a partir do acervo
+uv run openscimd build-rag
+
+# Executa busca semântico-textual BM25 com snippets e caminhos de arquivo
+uv run openscimd search-rag "justificação pela fé"
+```
